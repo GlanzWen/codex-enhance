@@ -136,9 +136,3 @@ java -jar /Users/zcy/Desktop/codex-enhance/cx-cli/target/cx-cli-0.4.0-SNAPSHOT.j
 Checkpoint 保存的是 Agent 工作状态，不等同于 Git commit。它记录任务状态、当前步骤、下一步动作和 Git 状态，用于恢复上下文；它不负责还原代码文件本身。
 
 V0.4 已增加恢复事务历史和指定事务回滚入口，但它不是完整版本控制系统：patch 能否恢复由 Git apply 的结果决定；当前不做多 checkpoint 自动合并、冲突交互解决、事务依赖分析、批量回滚或回滚后的再次撤销。
-
-## 已固定基线
-
-- V0.1 baseline commit: `19fad4f`
-- V0.1.1 harden commit: `a6b377f`
-- 当前分支默认名为 `master`，由本机 `git init` 生成。
