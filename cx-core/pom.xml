@@ -6,7 +6,7 @@
     <parent>
         <groupId>com.cx</groupId>
         <artifactId>codex-enhance</artifactId>
-        <version>0.4.0-SNAPSHOT</version>
+        <version>1.4.0-SNAPSHOT</version>
     </parent>
 
     <artifactId>cx-core</artifactId>

@@ -1,0 +1,14 @@
+package com.cx.core.event;
+
+public enum TaskEventType {
+    TASK_CREATED,
+    TASK_UPDATED,
+    CONTEXT_ADDED,
+    CONTEXT_BUILT,
+    DECISION_ADDED,
+    CHECKPOINT_CREATED,
+    RESUME_GENERATED,
+    VERIFICATION_COMPLETED,
+    RESTORE_APPLIED,
+    RESTORE_ROLLED_BACK
+}

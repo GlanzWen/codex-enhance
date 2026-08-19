@@ -2,6 +2,11 @@ package com.cx.cli.command;
 
 import com.cx.core.checkpoint.Checkpoint;
 import com.cx.core.checkpoint.FileCheckpointRepository;
+import com.cx.core.context.ContextBuildResult;
+import com.cx.core.context.ContextBuilder;
+import com.cx.core.context.FileContextRepository;
+import com.cx.core.decision.FileDecisionRepository;
+import com.cx.core.event.TaskEventType;
 import com.cx.core.resume.ResumePromptBuilder;
 import com.cx.core.resume.ResumeState;
 import com.cx.core.task.Task;
@@ -40,7 +45,13 @@ public class ResumeCommand extends CommandSupport {
                 gitService.currentBranch(),
                 gitService.currentCommit(),
                 dirtyState(gitService.getChanges()));
-        System.out.print(new ResumePromptBuilder().build(task, checkpoint, state));
+        ContextBuildResult contextBuildResult = new ContextBuilder().build(
+                new FileContextRepository(workspace).list(task.getId()),
+                new FileDecisionRepository(workspace).list(task.getId()),
+                ContextBuilder.DEFAULT_MAX_CHARS);
+        String prompt = new ResumePromptBuilder().build(task, checkpoint, state, contextBuildResult);
+        recordEvent(task, TaskEventType.RESUME_GENERATED, "生成恢复 Prompt", checkpoint.getId());
+        System.out.print(prompt);
     }
 
     private String dirtyState(List<GitFileChange> changes) {

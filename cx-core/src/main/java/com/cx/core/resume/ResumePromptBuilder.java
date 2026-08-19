@@ -1,15 +1,21 @@
 package com.cx.core.resume;
 
 import com.cx.core.checkpoint.Checkpoint;
+import com.cx.core.context.ContextBuildResult;
+import com.cx.core.context.ContextBuilder;
 import com.cx.core.task.Task;
 
 public class ResumePromptBuilder {
 
     public String build(Task task, Checkpoint checkpoint) {
-        return build(task, checkpoint, null);
+        return build(task, checkpoint, null, ContextBuildResult.empty(ContextBuilder.DEFAULT_MAX_CHARS));
     }
 
     public String build(Task task, Checkpoint checkpoint, ResumeState state) {
+        return build(task, checkpoint, state, ContextBuildResult.empty(ContextBuilder.DEFAULT_MAX_CHARS));
+    }
+
+    public String build(Task task, Checkpoint checkpoint, ResumeState state, ContextBuildResult contextBuildResult) {
         StringBuilder builder = new StringBuilder();
         appendLine(builder, "# CX 恢复 Prompt");
         appendLine(builder, "");
@@ -30,6 +36,8 @@ public class ResumePromptBuilder {
         appendLine(builder, "## 当前状态");
         appendLine(builder, "当前步骤: " + nullToEmpty(checkpoint.getCurrentStep()));
         appendLine(builder, "下一步动作: " + nullToEmpty(checkpoint.getNextAction()));
+        appendLine(builder, "");
+        builder.append(contextBuildResult.toPromptSections());
         appendLine(builder, "");
         appendLine(builder, "## Git 状态");
         appendLine(builder, "分支: " + nullToEmpty(checkpoint.getGitBranch()));

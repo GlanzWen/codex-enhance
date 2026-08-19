@@ -3,6 +3,7 @@ package com.cx.cli.command;
 import com.cx.core.checkpoint.Checkpoint;
 import com.cx.core.checkpoint.CheckpointKind;
 import com.cx.core.checkpoint.FileCheckpointRepository;
+import com.cx.core.event.TaskEventType;
 import com.cx.core.task.Task;
 import com.cx.git.GitFileChange;
 import com.cx.git.JGitService;
@@ -34,6 +35,7 @@ public class CheckpointCommand extends CommandSupport {
         Checkpoint checkpoint = new FileCheckpointRepository(workspace)
                 .create(task, gitService.currentBranch(), gitService.currentCommit(), dirtyState(changes),
                         changesText, gitService.getDiff());
+        recordEvent(task, TaskEventType.CHECKPOINT_CREATED, "创建 checkpoint", checkpoint.getId());
         System.out.println("Checkpoint 已创建");
         System.out.println("Checkpoint ID: " + checkpoint.getId());
         System.out.println("任务: " + checkpoint.getTaskId());

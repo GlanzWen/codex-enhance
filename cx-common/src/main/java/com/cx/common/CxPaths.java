@@ -24,8 +24,40 @@ public final class CxPaths {
         return taskDir(workspace, taskId).resolve("checkpoints");
     }
 
+    public static Path contextsDir(Path workspace, String taskId) {
+        return taskDir(workspace, taskId).resolve("context");
+    }
+
+    public static Path contextFile(Path workspace, String taskId, String contextId) {
+        return contextsDir(workspace, taskId).resolve(contextId + ".yaml");
+    }
+
+    public static Path decisionsDir(Path workspace, String taskId) {
+        return taskDir(workspace, taskId).resolve("decisions");
+    }
+
+    public static Path historyDir(Path workspace, String taskId) {
+        return taskDir(workspace, taskId).resolve("history");
+    }
+
+    public static Path eventsFile(Path workspace, String taskId) {
+        return historyDir(workspace, taskId).resolve("events.jsonl");
+    }
+
+    public static Path decisionFile(Path workspace, String taskId, String decisionId) {
+        return decisionsDir(workspace, taskId).resolve(decisionId + ".yaml");
+    }
+
     public static Path restoresDir(Path workspace, String taskId) {
         return taskDir(workspace, taskId).resolve("restores");
+    }
+
+    public static Path verificationsDir(Path workspace, String taskId) {
+        return taskDir(workspace, taskId).resolve("verifications");
+    }
+
+    public static Path verificationFile(Path workspace, String taskId, String verificationId) {
+        return verificationsDir(workspace, taskId).resolve(verificationId + ".yaml");
     }
 
     public static Path restoreDir(Path workspace, String taskId, String restoreId) {

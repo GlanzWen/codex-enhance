@@ -29,7 +29,13 @@ public class InitCommand extends CommandSupport {
                 + "git:\n"
                 + "  enabled: true\n"
                 + "verification:\n"
-                + "  compile: false\n"
-                + "  test: false\n";
+                + "  compile:\n"
+                + "    enabled: false\n"
+                + "    timeoutSeconds: 300\n"
+                + "    command: []\n"
+                + "  test:\n"
+                + "    enabled: false\n"
+                + "    timeoutSeconds: 300\n"
+                + "    command: []\n";
     }
 }

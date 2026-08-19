@@ -2,6 +2,11 @@ package com.cx.core;
 
 import com.cx.core.checkpoint.Checkpoint;
 import com.cx.core.checkpoint.FileCheckpointRepository;
+import com.cx.core.context.ContextBuildResult;
+import com.cx.core.context.ContextBuilder;
+import com.cx.core.context.ContextItem;
+import com.cx.core.context.ContextType;
+import com.cx.core.decision.Decision;
 import com.cx.core.resume.ResumePromptBuilder;
 import com.cx.core.resume.ResumeState;
 import com.cx.core.task.FileTaskRepository;
@@ -13,6 +18,7 @@ import org.junit.Test;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
+import java.util.Collections;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
@@ -74,5 +80,53 @@ public class TaskCheckpointResumeTest {
         assertTrue(state.describe().contains("分支不一致"));
         assertTrue(state.describe().contains("提交不一致"));
         assertTrue(state.describe().contains("工作区状态不一致"));
+    }
+
+    @Test
+    public void resumePromptPlacesBudgetedContextBetweenStateAndGitStatus() {
+        Task task = new Task();
+        task.setId("TASK-20260818-001");
+        task.setGoal("验证恢复上下文注入顺序");
+        task.setCurrentStep("resume-test");
+        task.setNextAction("检查 Git 状态");
+
+        Checkpoint checkpoint = new Checkpoint();
+        checkpoint.setId("CP-001");
+        checkpoint.setGitBranch("master");
+        checkpoint.setGitCommit("abc123");
+        checkpoint.setGitDirtyState("clean");
+
+        ContextItem contextItem = new ContextItem();
+        contextItem.setId("CTX-001");
+        contextItem.setType(ContextType.CONSTRAINT);
+        contextItem.setPriority(2);
+        contextItem.setSource("test");
+        contextItem.setContent("保持 JDK8 兼容");
+        contextItem.setTimestamp(1L);
+
+        Decision decision = new Decision();
+        decision.setId("DEC-001");
+        decision.setTopic("构建策略");
+        decision.setDecision("使用 Maven package");
+        decision.setTimestamp(2L);
+
+        ContextBuildResult result = new ContextBuilder().build(
+                Collections.singletonList(contextItem), Collections.singletonList(decision), 12000);
+        ResumeState state = ResumeState.compare(checkpoint, "master", "abc123", "clean");
+        String prompt = new ResumePromptBuilder().build(task, checkpoint, state, result);
+
+        int currentState = prompt.indexOf("## 当前状态");
+        int decisions = prompt.indexOf("## 已确认决策");
+        int context = prompt.indexOf("## 任务补充上下文");
+        int budget = prompt.indexOf("## 补充上下文预算");
+        int gitStatus = prompt.indexOf("## Git 状态");
+
+        assertTrue(currentState >= 0);
+        assertTrue(decisions > currentState);
+        assertTrue(context > decisions);
+        assertTrue(budget > context);
+        assertTrue(gitStatus > budget);
+        assertTrue(prompt.contains("DEC-001"));
+        assertTrue(prompt.contains("CTX-001"));
     }
 }

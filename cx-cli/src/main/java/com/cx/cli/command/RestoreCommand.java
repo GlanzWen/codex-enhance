@@ -4,6 +4,7 @@ import com.cx.core.checkpoint.Checkpoint;
 import com.cx.core.checkpoint.FileCheckpointRepository;
 import com.cx.core.restore.FileRestoreTransactionRepository;
 import com.cx.core.restore.RestoreTransaction;
+import com.cx.core.event.TaskEventType;
 import com.cx.core.task.Task;
 import com.cx.git.GitFileChange;
 import com.cx.git.JGitService;
@@ -85,6 +86,7 @@ public class RestoreCommand extends CommandSupport {
 
         ApplyResult result = applyPatch(workspace, patch, "应用");
         transactionRepository.markApplied(transaction);
+        recordEvent(task, TaskEventType.RESTORE_APPLIED, "应用 checkpoint patch", transaction.getId());
         System.out.println("恢复前 Checkpoint 已创建: " + preRestore.getId());
         System.out.println("Patch 已应用: " + checkpoint.getId());
         printUpdatedFiles(workspace, result);
@@ -293,6 +295,7 @@ public class RestoreCommand extends CommandSupport {
                 throw new CommandLine.ParameterException(new CommandLine(this), message.toString());
             }
             repository.rollback(transaction);
+            recordEvent(task, TaskEventType.RESTORE_ROLLED_BACK, "回滚 restore", transaction.getId());
             System.out.println("恢复已回滚: " + transaction.getId());
             System.out.println("恢复前 Checkpoint: " + transaction.getPreRestoreCheckpointId());
         }
